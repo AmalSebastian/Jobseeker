@@ -45,6 +45,15 @@ export class AppComponent {
   statusFor(id:string):TrackerStatus|'' { return this.store.tracker().find(t=>t.jobId===id)?.status??''; }
   setStatus(id:string,event:Event):void {const value=(event.target as HTMLSelectElement).value as TrackerStatus;if(value)this.store.setStatus(id,value);}
   openJob(job:JobListing):void {if(/^https?:$/.test(new URL(job.sourceUrl).protocol)) window.open(job.sourceUrl,'_blank','noopener,noreferrer');}
+  openLinkedInSearch():void {
+    const preferences=this.store.preferences();
+    const url=new URL('https://www.linkedin.com/jobs/search/');
+    const titles=preferences.titles.slice(0,5);
+    if(titles.length) url.searchParams.set('keywords',titles.map(title=>`"${title}"`).join(' OR '));
+    const location=preferences.locations[0] || (preferences.remote?'Remote':'');
+    if(location) url.searchParams.set('location',location);
+    window.open(url.toString(),'_blank','noopener,noreferrer');
+  }
   findJob(id:string):JobListing|undefined{return [...this.store.jobs(),...this.store.saved()].find(j=>j.id===id);}
   scoreColor(score:number):string{return score>=80?'high':score>=60?'medium':'low';}
   relative(value:string):string{if(!value)return 'Never';const days=Math.floor((Date.now()-new Date(value).getTime())/86400000);return days<=0?'Today':days===1?'Yesterday':`${days} days ago`;}
